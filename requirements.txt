@@ -1,0 +1,10 @@
+torch>=2.1
+diffusers>=0.30
+transformers>=4.51
+accelerate>=0.30
+safetensors
+pillow
+gradio>=4.0
+# Optional, only to plan with an API LLM instead of local Qwen:
+# anthropic>=0.40
+# openai>=1.40

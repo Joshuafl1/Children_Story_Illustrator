@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# StoryBoard project outputs
+outputs/
+.gradio/
+
+# Large model weights are downloaded from Hugging Face at runtime; don't commit them
+*.safetensors
+*.bin
