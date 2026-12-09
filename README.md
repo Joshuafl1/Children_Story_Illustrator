@@ -30,8 +30,8 @@ Art styles: Watercolor & ink, Gouache, Colored pencil, Cut-paper collage, Vintag
 
 ## Video Links
 
-- **Demo (3–5 min):** [videos/demo.mp4](videos/demo.mp4) <!-- TODO: add video -->
-- **Technical walkthrough (5–10 min):** [videos/technical_walkthrough.mp4](videos/technical_walkthrough.mp4) <!-- TODO: add video -->
+- [Project Demo (3:58)](videos/Final_Project_Demo_2.mov)
+- [Technical Walkthrough (6:24)](videos/Technical_Walkthrough.mov)
 
 ## Evaluation
 
