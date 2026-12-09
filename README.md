@@ -58,19 +58,18 @@ We tested StoryBoard on stories that stress different things: two animals and a 
 
 Time is measured on a Colab L4 and covers drawing the references and three drafts per page; planning the book with Qwen is not included.
 
-**Comparison of approaches.** We ran all six image methods on the same three stories, plans and seeds (`notebooks/method_comparison.ipynb`, or `python -m storyboard.compare_methods`). The three SDXL+IP-Adapter variants are what we built first; `baseline` (plain SDXL, text only) is the reference point. To avoid grading the selector with its own model, best-of-3 picks drafts with CLIP ViT-B/32 while evaluation uses CLIP ViT-L/14 and DINOv2. *DINOv2 / CLIP consistency* is the mean pairwise similarity of pages that share a character. Full tables and side-by-side grids: [docs/results/](docs/results/).
+**Comparison of approaches.** We ran all six image methods on the same four stories, plans and seeds (`notebooks/method_comparison.ipynb`, or `python -m storyboard.compare_methods`), on a Duke CS cluster **RTX A5000** (Ampere, 24GB — an L4-class GPU was not available at the time). The three SDXL+IP-Adapter variants are what we built first; `baseline` (plain SDXL, text only) is the reference point. To avoid grading the selector with its own model, best-of-3 picks drafts with CLIP ViT-B/32 while evaluation uses CLIP ViT-L/14 and DINOv2. *DINOv2 / CLIP consistency* is the mean pairwise similarity of pages that share a character. Full tables and side-by-side grids: [docs/results/](docs/results/).
 
-<!-- TODO: paste docs/results/results_summary.md here after running method_comparison.ipynb -->
 | Method | What it adds | CLIP text-image ↑ | DINOv2 consistency ↑ | CLIP consistency ↑ | Seconds per page |
 |---|---|---|---|---|---|
-| `baseline` | SDXL, text prompt only | TODO | TODO | TODO | TODO |
-| `charsheet` | + the same written character sheet in every prompt | TODO | TODO | TODO | TODO |
-| `ip_adapter` | + main character's reference image (IP-Adapter) | TODO | TODO | TODO | TODO |
-| `ip_multi` | + one reference per character, masked to its half of the picture | TODO | TODO | TODO | TODO |
-| `flux_multiref` | FLUX.2 klein with every character's (and look's) reference | TODO | TODO | TODO | TODO |
-| `flux_best` (product) | + best of 3 drafts, picked by CLIP | TODO | TODO | TODO | TODO |
+| `baseline` | SDXL, text prompt only | 23.63 | 0.391 | 0.787 | 6.8 |
+| `charsheet` | + the same written character sheet in every prompt | 23.54 | 0.525 | 0.786 | 6.8 |
+| `ip_adapter` | + main character's reference image (IP-Adapter) | 21.05 | 0.659 | 0.836 | 7.0 |
+| `ip_multi` | + one reference per character, masked to its half of the picture | 21.55 | 0.672 | 0.836 | 11.7 |
+| `flux_multiref` | FLUX.2 klein with every character's (and look's) reference | 27.93 | 0.625 | 0.820 | 7.6 |
+| `flux_best` (product) | + best of 3 drafts, picked by CLIP | 27.98 | 0.628 | 0.820 | 23.3 |
 
-<!-- TODO: one or two sentences on what the numbers show, e.g. which step gave the biggest consistency gain and what best-of-3 costs in time. Also fill docs/results/human_ratings_template.csv (each of you rates every page 1-5) and report the mean here. -->
+FLUX.2 multi-reference gets both the best story match (highest CLIP text-image score of any method) and a large consistency jump over the naive baseline (DINOv2 0.63 vs. 0.39), without the alignment trade-off the SDXL+IP-Adapter methods pay — their CLIP text-image score actually *drops* as they get more consistent, because the reference image competes with the text prompt. For SDXL, the two biggest consistency gains come from adding character descriptions to the prompt (`charsheet`) and then an IP-Adapter reference, in roughly equal-sized steps; masking two references (`ip_multi`) adds only a little more on average, though it matters on individual two-character scenes. Best-of-3 selection (`flux_best`) costs about 3x the per-page drawing time (23.3s vs. 7.6s) for a small gain in the aggregate numbers — its real value is in occasional per-page fixes, like rejecting a draft with a duplicated character, that these averages don't capture.
 
 **Error analysis.** We read every page of every run and grouped the failures. The four kinds we saw most, all from real runs:
 
@@ -78,15 +77,15 @@ Time is measured on a Colab L4 and covers drawing the references and three draft
 
 | Failure | Example | Why it happens | What we changed | Status |
 |---|---|---|---|---|
-| A. Duplicate object | Mina holds two lanterns although the story has one | The prompt said "Mina holds the lantern" and the lantern also appeared in the scene description; the model has no notion of count, so two mentions became two objects | The planner lists each page's objects and their holder; the prompt says "there is exactly one lantern, and Mina is holding it" | TODO after re-run |
-| B. Swapped holders, extra character | Text: Leo carries the lantern, Mina the hatbox; picture: the reverse, and the cat shown as two kittens in a box | Attribute binding: with two people and two objects in one prompt, the model often attaches each object to the wrong person (a known weakness of text-to-image models). Biscuit, without his reference in that scene, was redrawn from the word "cat" | Same object list with explicit holders; every character on the page gets a reference | TODO after re-run |
+| A. Duplicate object | Mina holds two lanterns although the story has one | The prompt said "Mina holds the lantern" and the lantern also appeared in the scene description; the model has no notion of count, so two mentions became two objects | The planner lists each page's objects and their holder; the prompt says "there is exactly one lantern, and Mina is holding it" | Improved, not eliminated: in a fresh *Lantern Light* run, the duplicate lantern now appears on 1 of 6 pages (the hall-closet discovery scene) instead of the original two |
+| B. Swapped holders, extra character | Text: Leo carries the lantern, Mina the hatbox; picture: the reverse, and the cat shown as two kittens in a box | Attribute binding: with two people and two objects in one prompt, the model often attaches each object to the wrong person (a known weakness of text-to-image models). Biscuit, without his reference in that scene, was redrawn from the word "cat" | Same object list with explicit holders; every character on the page gets a reference | Not re-tested: the specific two-holder moment wasn't one of the 6 illustrated pages in the latest run |
 | C. Duplicate character | A second, smaller Pip flies off with the hat | "The wind blew Pip's hat away" puts Pip's name next to the flying object, so the model draws Pip twice | "Each character appears exactly once" in every prompt, and best-of-3: here the selector rejected two drafts with two Pips | Fixed in the final book |
 | D. Missed look change | The hat hangs in the tree but Pip still wears it | The reference picture shows Pip in his hat, and the reference outweighs a text note saying the hat is gone | Named looks: the planner marks which look each page needs, and a separate "without hat" reference is drawn and checked with CLIP | Fixed in the final book |
 
 The pattern: failures C and D were about *what the reference shows*, and fixing the references fixed them. A and B are about *counting and binding objects* that have no reference, which prompting only partly solves; drawing references for important objects too, or checking each page with a vision-language model as in Audit & Repair (see [docs/design.md](docs/design.md)), are the next steps.
 
 **Limitations:**
-- **Objects are the weakest point.** In our first *Lantern Light* run, Mina held two lanterns on two pages, and Leo and Mina swapped the lantern and the hatbox on one page. We added per-page object lists ("exactly one lantern, Leo is holding it"); <!-- TODO: update after re-running --> results after this fix: TODO.
+- **Objects are the weakest point.** In our first *Lantern Light* run, Mina held two lanterns on two pages, and Leo and Mina swapped the lantern and the hatbox on one page. We added per-page object lists ("exactly one lantern, Leo is holding it"); after the fix, a fresh run still shows the duplicate lantern on 1 of 6 pages — better, but the underlying counting problem isn't solved by prompting alone.
 - **Look changes depend on the planner.** Qwen3-4B sometimes describes clothes instead of naming a look (it did for the pajamas); the code now turns such descriptions into new looks, but a missed change still means a wrong outfit.
 - At most 3 characters per page get a reference picture (FLUX.2 klein takes up to 4 images), and up to 5 main characters per book.
 - Long stories are condensed into the chosen number of pages.
@@ -94,7 +93,6 @@ The pattern: failures C and D were about *what the reference shows*, and fixing 
 
 ## Individual Contributions
 
-<!-- TODO: edit to match what each of you actually did -->
-- **NAME (Partner A):** story planning with Qwen (`story_parser.py`, `schema.py`), page layout and PDF books (`book.py`), web app (`app.py`), demo video.
-- **NAME (Partner B):** image generation and character consistency (`generate.py`, `flux_generate.py`, `rerank.py`), testing and evaluation (`evaluate.py`, `make_books.py`), technical walkthrough video.
-- **Both:** testing stories, reviewing every book, documentation.
+- **Mohammed Farah:** image generation and character consistency (`generate.py`, `flux_generate.py`, `rerank.py`), the web app (`app.py`), testing and evaluation (`evaluate.py`, `make_books.py`, `compare_methods.py`).
+- **Joshua Fields:** story planning with Qwen (`story_parser.py`, `schema.py`), page layout and PDF books (`book.py`).
+- **Both:** testing stories, reviewing every book, documentation, videos.

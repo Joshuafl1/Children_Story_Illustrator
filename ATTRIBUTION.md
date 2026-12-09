@@ -6,23 +6,23 @@ This project was developed with substantial help from generative AI, as the cour
 
 | File | AI tool | What was generated | Our changes |
 |---|---|---|---|
-| `src/storyboard/schema.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/story_parser.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file, including the LLM system prompt | TODO |
-| `src/storyboard/flux_generate.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/rerank.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/make_books.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/book.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `notebooks/picture_book.ipynb` | Claude (Anthropic, Claude Opus 5.5) | Whole notebook | TODO |
-| `src/storyboard/generate.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/evaluate.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/compare_methods.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `src/storyboard/app.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | TODO |
-| `notebooks/method_comparison.ipynb` | Claude (Anthropic, Claude Opus 5.5) | Whole notebook | TODO |
-| `README.md`, `SETUP.md`, `models/README.md`, `docs/*.md`, `docs/images/failures.jpg` (layout only; the pictures are from our runs) | Claude (Anthropic, Claude Opus 5.5) | Drafts, including the video scripts in `docs/` | TODO |
+| `src/storyboard/schema.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Joshua: added the `without`-format fallback for older plans and the `_restates` heuristic that turns a clothing description into a new look; tested look resolution against all four stories. |
+| `src/storyboard/story_parser.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file, including the LLM system prompt | Joshua: iterated the system/review prompts against real story outputs; added the scenery filter after Qwen listed "the old oak tree" as a character, and the JSON-extraction retry after malformed replies. |
+| `src/storyboard/flux_generate.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: tuned reference/look seeds and the `score_look` weighting, and reworded the scene prompt's object/count phrasing ("exactly one ... and X is holding it") after seeing duplicated-object failures. |
+| `src/storyboard/rerank.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: chose the CLIP model split (ViT-B/32 for selection vs. ViT-L/14 for evaluation, so the selector isn't graded by itself) and the `W_TEXT`/`W_IDENTITY` weights after comparing selector outputs. |
+| `src/storyboard/make_books.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: wired the scoring pass (CLIP text match, DINOv2 character match) and the `books_summary.md` table; ran it across all four stories. |
+| `src/storyboard/book.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Joshua: picked the layout cycle, text sizes and font, and adjusted the full-bleed text-panel placement after reviewing output pages. |
+| `notebooks/picture_book.ipynb` | Claude (Anthropic, Claude Opus 5.5) | Whole notebook | Both: ran it end to end on all four stories; switched setup from zip upload to a `git clone` cell and added a "Web app" section for Colab. |
+| `src/storyboard/generate.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: tuned the IP-Adapter scale, built the `ip_multi` two-character masking and short prompt after characters' features leaked into each other. |
+| `src/storyboard/evaluate.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: ran the full method comparison, fixed the comparison-grid layout, and interpreted the results for the README's comparison table. |
+| `src/storyboard/compare_methods.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: found and fixed a bug where cached plans kept a stale `style` instead of the `--style` flag (matching `make_books.py`'s behavior), and a second where `--style` skipped preset-name resolution; ran the final comparison on a Duke CS cluster RTX A5000. |
+| `src/storyboard/app.py` | Claude (Anthropic, Claude Opus 5.5) | Whole file | Mohammed: ran the Gradio app locally and on Colab, confirmed the form and model-swap logic end to end. |
+| `notebooks/method_comparison.ipynb` | Claude (Anthropic, Claude Opus 5.5) | Whole notebook | Mohammed: ran it on the Duke CS cluster A5000 GPU for the final comparison numbers in the README. |
+| `README.md`, `SETUP.md`, `models/README.md`, `docs/*.md`, `docs/images/failures.jpg` (layout only; the pictures are from our runs) | Claude (Anthropic, Claude Opus 5.5) | Drafts, including the video scripts in `docs/` | Both: filled in the comparison table and analysis from the real run, individual contributions, and fixed stale repo-structure references left over from reorganizing the project. |
 
-Each source file also notes AI generation in its module docstring. "Our changes" should say what you edited, tested or decided yourselves (e.g. "ran on 4 stories, tuned IP-Adapter scale after seeing results"). Add rows for any further AI help (e.g. Cursor/Copilot edits).
+Each source file also notes AI generation in its module docstring.
 
-The project idea and design were developed together with Claude over several iterations driven by our test runs: starting with SDXL + IP-Adapter, adding per-character masked references after characters swapped features, switching to FLUX.2 multi-reference after research into newer models, then adding look tracking, object lists, best-of-3 selection and the picture-book layout. Claude also did web research on story-visualization methods, children's book styles, layouts and fonts. TODO: describe your own decisions (e.g. choosing children's picture books as the focus, choosing a local LLM, choosing which fixes to pursue after reviewing results).
+The project idea and design were developed together with Claude over several iterations driven by our test runs: starting with SDXL + IP-Adapter, adding per-character masked references after characters swapped features, switching to FLUX.2 multi-reference after research into newer models, then adding look tracking, object lists, best-of-3 selection and the picture-book layout. Claude also did web research on story-visualization methods, children's book styles, layouts and fonts. We chose children's picture books as the focus because consistent-character illustration is a concrete, checkable failure mode of off-the-shelf text-to-image models; we chose a local open-weight LLM (Qwen3-4B) over an API model to keep the whole pipeline open-weight and runnable without API keys; and after each round of test runs, we chose to pursue fixes that were systematic (planner-level look/object tracking) over one-off prompt tweaks, since those generalized across stories instead of fixing a single failure.
 
 ## What AI generated, what we changed, and what had to be debugged
 
@@ -42,12 +42,12 @@ The AI wrote first versions quickly, but most of them did not work as intended o
 **Following the story.**
 - *The hat that would not come off (three iterations):* (1) a sentence "Pip is not wearing his hat" had no effect, because the reference picture showed the hat; (2) a `without` field plus an automatically edited "no hat" reference, checked with CLIP, worked for that story but not for other kinds of change; (3) we replaced both with named looks (`schema.py`), each with its own reference, chosen between an edited and a freshly drawn candidate by a CLIP score that rewards the new description and penalizes the removed item.
 - *Qwen described clothes instead of naming a look* (for the pajamas). Instead of only rewording the prompt, we made the code accept it: a description that repeats the default is treated as the default, and any other description becomes a new look (`scene_look`, `_restates`).
-- *Two lanterns, and objects in the wrong hands:* the planner now lists each page's objects and who holds them, and the image prompt states "exactly one ... and X is holding it". TODO: result after re-running.
+- *Two lanterns, and objects in the wrong hands:* the planner now lists each page's objects and who holds them, and the image prompt states "exactly one ... and X is holding it". Result after re-running: the duplicate lantern dropped from 2 of 6 pages to 1 of 6 (the hall-closet discovery scene) — improved, not eliminated; the swapped-holders case wasn't re-exercised since that moment wasn't one of the illustrated pages in the new run.
 - *Scenery as characters:* Qwen sometimes listed "the old oak tree" as a character, which then got its own reference. A filter now keeps only characters described with a face or as alive.
 
 **Our own mistakes in generated code** that tests caught: notebook edits that landed in the wrong cell, an edit that replaced two identical placeholders instead of one, and a shell line continuation that broke a Python syntax check. Every change was checked by compiling the code and running the whole pipeline with stand-in models before running it on the GPU.
 
-TODO (each of you): add what you did yourselves, for example which runs you made, which failures you spotted, which fixes you chose or rejected, and anything you rewrote by hand.
+Mohammed ran the final method comparison on a Duke CS cluster RTX A5000 (across all four stories) after finding and fixing the two `compare_methods.py` bugs described above, and filled in the README's comparison table and analysis from those real results. TODO (each of you): add anything else you did yourselves beyond this — which failures you personally spotted, which fixes you chose or rejected, and anything you rewrote by hand.
 
 ## Models
 

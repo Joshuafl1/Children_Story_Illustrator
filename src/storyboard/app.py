@@ -24,6 +24,25 @@ _BACKEND: str | None = None
 _ARGS: argparse.Namespace | None = None
 
 
+def _free_illustrator() -> None:
+    """Free the cached image model's GPU memory so the LLM has room to plan the next book.
+
+    Without this, a cached image model from a previous request stays resident while the LLM
+    loads for the next one, which can exceed GPU memory even though each model fits on its own.
+    """
+    global _ILLUSTRATOR, _BACKEND
+    if _ILLUSTRATOR is None:
+        return
+    import gc
+
+    import torch
+
+    _ILLUSTRATOR = None
+    _BACKEND = None
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
 def _get_illustrator(method: str):
     """Load the image model the method needs, swapping models if the method changed."""
     global _ILLUSTRATOR, _BACKEND
@@ -60,13 +79,19 @@ def run(story: str, method: str, n_scenes: int, style: str, seed: int, text_mode
     if not story.strip():
         raise gr.Error("Paste or upload a story first.")
     progress(0.05, desc="Reading the story...")
+    if not _ARGS.keep_llm:
+        # Free any image model left over from a previous book first, the same way the LLM is
+        # freed below before the image model loads — otherwise both can be resident at once.
+        _free_illustrator()
     story_id = re.sub(r"\W+", "_", story.strip().split("\n")[0][:30]).strip("_").lower() or "story"
     story_id = f"app_{story_id}_{int(time.time())}"
     plan = parse_story(story, story_id, int(n_scenes), style or DEFAULT_STYLE,
                        text_mode=TEXT_MODES.get(text_mode, "original"))
-    # A T4 can't hold the local LLM and SDXL at once, so the LLM is unloaded after
-    # each request (it reloads from disk cache next time, ~20-40 s).
-    unload_local_llm()
+    # A cramped GPU (e.g. a T4) can't hold the local LLM and the image model at once, so by
+    # default the LLM is unloaded after each request (it reloads from disk cache next time,
+    # ~20-40 s). Pass --keep-llm on a GPU with enough VRAM for both at once to skip this.
+    if not _ARGS.keep_llm:
+        unload_local_llm()
 
     cast = "\n".join(f"- **{c.name}**: {c.description}" for c in plan.characters) or "_none found_"
     progress(0.2, desc="Loading the image model (first run takes a few minutes)...")
@@ -132,6 +157,10 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=30)
     ap.add_argument("--size", type=int, default=1024)
     ap.add_argument("--low-vram", action="store_true")
+    ap.add_argument("--keep-llm", action="store_true",
+                    help="keep the local LLM loaded between requests instead of reloading it "
+                         "each time (needs enough VRAM for the LLM + image model at once, e.g. "
+                         "a 24GB+ GPU)")
     _ARGS = ap.parse_args()
     build().queue().launch(share=_ARGS.share)
 

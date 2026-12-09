@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 from .generate import ALL_METHODS, METHODS as SDXL_METHODS, StoryIllustrator
+from .make_books import resolve_style
 from .schema import StoryPlan
 from .story_parser import DEFAULT_STYLE, parse_story, unload_local_llm
 
@@ -44,14 +45,16 @@ def main() -> None:
     ap.add_argument("--skip-eval", action="store_true")
     args = ap.parse_args()
 
+    style = resolve_style(args.style)
     plans = []
     for story in args.stories:
         plan_path = args.plans_dir / f"{story.stem}.json"
         if plan_path.exists() and not args.replan:
             plan = StoryPlan.load(plan_path)
+            plan.style = style  # the style only affects prompts, so a cached plan can switch style
             print(f"[plan] using cached {plan_path}")
         else:
-            plan = parse_story(story.read_text(), story.stem, args.n_scenes, args.style)
+            plan = parse_story(story.read_text(), story.stem, args.n_scenes, style)
             plan.save(plan_path)
             print(f"[plan] {story.stem}: {len(plan.characters)} characters, {len(plan.scenes)} scenes")
         plans.append(plan)
