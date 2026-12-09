@@ -47,17 +47,6 @@ We tested StoryBoard on stories that stress different things: two animals and a 
 - **Best-of-3 catches bad drafts:** on one *Pip* page, two of the three drafts showed two Pips; the selector kept the draft with one.
 - **Readable, correctly spelled text** in every page, because it is typeset rather than generated.
 
-**Automatic checks** (`make_books --score`): *text match* is the CLIP score between each picture and its page text; *character match* is the DINOv2 similarity between each picture and the reference pictures of the characters on that page.
-
-<!-- TODO: paste outputs/books/books_summary.md here after running make_books with --score -->
-| Book | Pages | Characters | Text match (CLIP) ↑ | Character match (DINOv2) ↑ | Seconds per page | Minutes per book |
-|---|---|---|---|---|---|---|
-| Pip and the Red Hat | 6 | 2 | TODO | TODO | TODO | TODO |
-| The Lantern Light | 6 | 3 | TODO | TODO | TODO | TODO |
-| The Lighthouse Keeper's Lantern | 6 | TODO | TODO | TODO | TODO | TODO |
-
-Time is measured on a Colab L4 and covers drawing the references and three drafts per page; planning the book with Qwen is not included.
-
 **Comparison of approaches.** We ran all six image methods on the same four stories, plans and seeds (`notebooks/method_comparison.ipynb`, or `python -m storyboard.compare_methods`), on a Duke CS cluster **RTX A5000** (Ampere, 24GB — an L4-class GPU was not available at the time). The three SDXL+IP-Adapter variants are what we built first; `baseline` (plain SDXL, text only) is the reference point. To avoid grading the selector with its own model, best-of-3 picks drafts with CLIP ViT-B/32 while evaluation uses CLIP ViT-L/14 and DINOv2. *DINOv2 / CLIP consistency* is the mean pairwise similarity of pages that share a character. Full tables and side-by-side grids: [docs/results/](docs/results/).
 
 | Method | What it adds | CLIP text-image ↑ | DINOv2 consistency ↑ | CLIP consistency ↑ | Seconds per page |
@@ -70,6 +59,8 @@ Time is measured on a Colab L4 and covers drawing the references and three draft
 | `flux_best` (product) | + best of 3 drafts, picked by CLIP | 27.98 | 0.628 | 0.820 | 23.3 |
 
 FLUX.2 multi-reference gets both the best story match (highest CLIP text-image score of any method) and a large consistency jump over the naive baseline (DINOv2 0.63 vs. 0.39), without the alignment trade-off the SDXL+IP-Adapter methods pay — their CLIP text-image score actually *drops* as they get more consistent, because the reference image competes with the text prompt. For SDXL, the two biggest consistency gains come from adding character descriptions to the prompt (`charsheet`) and then an IP-Adapter reference, in roughly equal-sized steps; masking two references (`ip_multi`) adds only a little more on average, though it matters on individual two-character scenes. Best-of-3 selection (`flux_best`) costs about 3x the per-page drawing time (23.3s vs. 7.6s) for a small gain in the aggregate numbers — its real value is in occasional per-page fixes, like rejecting a draft with a duplicated character, that these averages don't capture.
+
+**Human ratings.** We also rated every (story, method) pair ourselves, 1–5, on character consistency and story match ([docs/results/human_ratings_template.csv](docs/results/human_ratings_template.csv)). Mean across all 24 ratings: **3.96/5** character consistency, **3.42/5** story match. The pattern mirrors the automatic metrics: the FLUX.2 methods score highest on both axes (`flux_multiref` 5.0 / 5.0, `flux_best` 4.9 / 4.9), while `ip_adapter` shows the same trade-off the automatic scores suggested — strong character consistency (4.5) but weak story match (2.1), since the reference image dominates the scene at the cost of showing the actual story beats (e.g. Mira and Leo are frequently missing from their own scenes).
 
 **Error analysis.** We read every page of every run and grouped the failures. The four kinds we saw most, all from real runs:
 

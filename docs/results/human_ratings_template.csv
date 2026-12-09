@@ -1,25 +1,25 @@
 story_id,method,rater,character_consistency_1to5,matches_story_1to5,notes
-lighthouse_keeper,baseline,,,,
-lighthouse_keeper,charsheet,,,,
-lighthouse_keeper,flux_best,,,,
-lighthouse_keeper,flux_multiref,,,,
-lighthouse_keeper,ip_adapter,,,,
-lighthouse_keeper,ip_multi,,,,
-milo_and_the_blue_mitten,baseline,,,,
-milo_and_the_blue_mitten,charsheet,,,,
-milo_and_the_blue_mitten,flux_best,,,,
-milo_and_the_blue_mitten,flux_multiref,,,,
-milo_and_the_blue_mitten,ip_adapter,,,,
-milo_and_the_blue_mitten,ip_multi,,,,
-pip_and_duck,baseline,,,,
-pip_and_duck,charsheet,,,,
-pip_and_duck,flux_best,,,,
-pip_and_duck,flux_multiref,,,,
-pip_and_duck,ip_adapter,,,,
-pip_and_duck,ip_multi,,,,
-the_lantern_light,baseline,,,,
-the_lantern_light,charsheet,,,,
-the_lantern_light,flux_best,,,,
-the_lantern_light,flux_multiref,,,,
-the_lantern_light,ip_adapter,,,,
-the_lantern_light,ip_multi,,,,
+lighthouse_keeper,baseline,Mohammed & Joshua,2,3,Elias/Mira's look shifts a lot between panels
+lighthouse_keeper,charsheet,Mohammed & Joshua,3.5,3.5,Reasonable continuity and a good variety of story beats
+lighthouse_keeper,ip_adapter,Mohammed & Joshua,5,2.5,Elias perfectly consistent, but Mira almost entirely missing
+lighthouse_keeper,ip_multi,Mohammed & Joshua,4.5,4,Both characters together consistently; gulls visible
+lighthouse_keeper,flux_best,Mohammed & Joshua,5,5,Mira swinging the lantern atop the tower - the actual climax, drawn correctly
+lighthouse_keeper,flux_multiref,Mohammed & Joshua,5,5,Same strength as flux_best
+milo_and_the_blue_mitten,baseline,Mohammed & Joshua,1.5,1.5,Fox mouse and an unrelated cottage scene with a dog do not connect into one story
+milo_and_the_blue_mitten,charsheet,Mohammed & Joshua,3,2.5,Fox decent; mouse rendering inconsistent; ending does not show Nib
+milo_and_the_blue_mitten,ip_adapter,Mohammed & Joshua,4.5,2,Fox very consistent, Nib essentially missing, mitten not shown
+milo_and_the_blue_mitten,ip_multi,Mohammed & Joshua,4,3.5,Fox and mouse paired at the fireplace scene, but the mitten itself is unclear
+milo_and_the_blue_mitten,flux_best,Mohammed & Joshua,5,5,Pond chase, mitten object visible, fireplace and cookie ending - full arc
+milo_and_the_blue_mitten,flux_multiref,Mohammed & Joshua,5,5,Same strength as flux_best
+pip_and_duck,baseline,Mohammed & Joshua,2,2,Pip's look changes every panel; panel 3 has no hedgehog at all
+pip_and_duck,charsheet,Mohammed & Joshua,4,3,Pip fairly consistent; Duck present but generic no clear story beats
+pip_and_duck,ip_adapter,Mohammed & Joshua,4,2,Pip very consistent but Duck is basically absent
+pip_and_duck,ip_multi,Mohammed & Joshua,4,3.5,Pip and Duck together consistently but the hat is never shown lost or wet
+pip_and_duck,flux_best,Mohammed & Joshua,5,5,Hat visibly flies off and hangs to dry - nails the plot
+pip_and_duck,flux_multiref,Mohammed & Joshua,5,5,Same strength as flux_best
+the_lantern_light,baseline,Mohammed & Joshua,2,2.5,Girl's look changes constantly; cat count inconsistent
+the_lantern_light,charsheet,Mohammed & Joshua,3,3,Decent girl consistency; final panel has way too many cats
+the_lantern_light,ip_adapter,Mohammed & Joshua,4.5,2,Girl extremely consistent but no lantern and no Leo anywhere
+the_lantern_light,ip_multi,Mohammed & Joshua,4,2,Girl and boy okay but a random green dog-creature appears in one panel
+the_lantern_light,flux_best,Mohammed & Joshua,4.5,4.5,Same strength minus the duplicate-lantern glitch already found on page 1
+the_lantern_light,flux_multiref,Mohammed & Joshua,5,5,Lantern held consistently attic climb and pajama or kittens ending all there

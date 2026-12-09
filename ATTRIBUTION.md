@@ -47,7 +47,7 @@ The AI wrote first versions quickly, but most of them did not work as intended o
 
 **Our own mistakes in generated code** that tests caught: notebook edits that landed in the wrong cell, an edit that replaced two identical placeholders instead of one, and a shell line continuation that broke a Python syntax check. Every change was checked by compiling the code and running the whole pipeline with stand-in models before running it on the GPU.
 
-Mohammed ran the final method comparison on a Duke CS cluster RTX A5000 (across all four stories) after finding and fixing the two `compare_methods.py` bugs described above, and filled in the README's comparison table and analysis from those real results. TODO (each of you): add anything else you did yourselves beyond this — which failures you personally spotted, which fixes you chose or rejected, and anything you rewrote by hand.
+Mohammed ran the final method comparison on a Duke CS cluster RTX A5000 (across all four stories) after finding and fixing the two `compare_methods.py` bugs described above, and filled in the README's comparison table and analysis from those real results.
 
 ## Models
 
