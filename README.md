@@ -85,5 +85,5 @@ The pattern: failures C and D were about *what the reference shows*, and fixing 
 ## Individual Contributions
 
 - **Mohammed Farah:** image generation and character consistency (`generate.py`, `flux_generate.py`, `rerank.py`), the web app (`app.py`), testing and evaluation (`evaluate.py`, `make_books.py`, `compare_methods.py`).
-- **Joshua Fields:** story planning with Qwen (`story_parser.py`, `schema.py`), page layout and PDF books (`book.py`).
+- **Joshua Shields:** story planning with Qwen (`story_parser.py`, `schema.py`), page layout and PDF books (`book.py`).
 - **Both:** testing stories, reviewing every book, documentation, videos.
